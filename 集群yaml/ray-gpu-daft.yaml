@@ -1,0 +1,111 @@
+# Ray Cluster Helm values with CPU and GPU worker groups
+# Usage: helm upgrade raycluster kuberay/ray-cluster -n default -f ray-gpu.yaml
+
+# =====================
+# Head 节点配置
+# =====================
+head:
+  rayVersion: "2.53.0"
+  image:
+    repository: ccr.ccs.tencentyun.com/kube-ray/ray
+    tag: "2.53.0-py312-cpu-daft"
+    pullPolicy: Always
+  rayStartParams:
+    dashboard-host: "0.0.0.0"
+  resources:
+    requests:
+      cpu: "1"
+      memory: "2Gi"
+    limits:
+      cpu: "2"
+      memory: "4Gi"
+  nodeSelector:
+    node.tke.cloud.tencent.com/accelerator-type: cpu
+  containerEnv:
+    - name: RAY_GRAFANA_HOST
+      value: "http://10.0.0.3:8080"
+    - name: RAY_GRAFANA_IFRAME_HOST
+      value: "http://10.0.0.3:8080"
+    - name: RAY_GRAFANA_ORG_ID
+      value: "1"
+    - name: RAY_PROMETHEUS_HOST
+      value: "http://10.0.0.72:9090"
+    - name: RAY_PROMETHEUS_NAME
+      value: "prom-g353miri"
+
+# =====================
+# 默认 Worker 组配置 (CPU)
+# =====================
+worker:
+  groupName: cpu-worker-group
+  replicas: 2
+  minReplicas: 1
+  maxReplicas: 5
+  labels:
+    ray.io/accelerator-type: cpu
+  image:
+    repository: ccr.ccs.tencentyun.com/kube-ray/ray
+    tag: "2.53.0-py312-cpu-daft"
+    pullPolicy: Always
+  resources:
+    requests:
+      cpu: "1"
+      memory: "2Gi"
+    limits:
+      cpu: "2"
+      memory: "4Gi"
+  nodeSelector:
+    node.tke.cloud.tencent.com/accelerator-type: cpu
+  containerEnv:
+    - name: RAY_GRAFANA_HOST
+      value: "http://10.0.0.3:8080"
+    - name: RAY_GRAFANA_IFRAME_HOST
+      value: "http://10.0.0.3:8080"
+    - name: RAY_GRAFANA_ORG_ID
+      value: "1"
+    - name: RAY_PROMETHEUS_HOST
+      value: "http://10.0.0.72:9090"
+    - name: RAY_PROMETHEUS_NAME
+      value: "prom-g353miri"
+
+# =====================
+# 额外 Worker 组配置 (GPU)
+# =====================
+additionalWorkerGroups:
+  gpu-worker-group:
+    disabled: false
+    replicas: 1
+    minReplicas: 1
+    maxReplicas: 3
+    labels:
+      ray.io/accelerator-type: GPU
+    image:
+      repository: ccr.ccs.tencentyun.com/kube-ray/ray
+      tag: "2.53.0-py312-cu128-daft"
+      pullPolicy: Always
+    resources:
+      requests:
+        cpu: "2"
+        memory: "8Gi"
+        nvidia.com/gpu: "1"
+      limits:
+        cpu: "4"
+        memory: "16Gi"
+        nvidia.com/gpu: "1"
+    nodeSelector:
+      node.tke.cloud.tencent.com/accelerator-type: gpu
+    containerEnv:
+      - name: NVIDIA_VISIBLE_DEVICES
+        value: "all"
+      - name: NVIDIA_DRIVER_CAPABILITIES
+        value: "compute,utility"
+      - name: RAY_GRAFANA_HOST
+        value: "http://10.0.0.3:8080"
+      - name: RAY_GRAFANA_IFRAME_HOST
+        value: "http://10.0.0.3:8080"
+      - name: RAY_GRAFANA_ORG_ID
+        value: "1"
+      - name: RAY_PROMETHEUS_HOST
+        value: "http://10.0.0.72:9090"
+      - name: RAY_PROMETHEUS_NAME
+        value: "prom-g353miri"

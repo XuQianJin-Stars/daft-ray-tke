@@ -1,0 +1,21 @@
+cat <<EOF | kubectl apply -f -
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: ray-head-monitor
+  namespace: default # 任意命名空间都可以
+  labels:
+    prom_id: prom-g353miri
+spec:
+  namespaceSelector:
+    any: true
+  jobLabel: ray-head
+  selector:
+    matchLabels:
+      ray.io/node-type: head
+  endpoints:
+    - port: metrics
+      path: /metrics
+  targetLabels:
+  - ray.io/cluster
+EOF

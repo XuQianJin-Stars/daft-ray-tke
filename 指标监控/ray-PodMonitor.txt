@@ -1,0 +1,26 @@
+cat <<EOF | kubectl apply -f -
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: ray-workers-monitor
+  namespace: default # 任意命名空间都可以
+  labels:
+    prom_id: prom-g353miri
+spec:
+  namespaceSelector:
+    any: true
+  jobLabel: ray-workers
+  selector:
+    matchLabels:
+      ray.io/node-type: worker
+  podMetricsEndpoints:
+  - port: metrics
+    relabelings:
+    - action: replace
+      regex: (.+)
+      replacement: $1
+      separator: ;
+      sourceLabels:
+        - __meta_kubernetes_pod_label_ray_io_cluster
+      targetLabel: ray_io_cluster
+EOF
