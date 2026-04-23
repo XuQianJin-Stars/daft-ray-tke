@@ -1,0 +1,80 @@
+helm install kuberay-operator kuberay/kuberay-operator -n default --set image.repository=ccr.ccs.tencentyun.com/kuberay/operator --set image.tag=v1.5.1 --set resources.requests.memory=256Mi --set resources.limits.memory=512Mi
+
+
+docker image inspect rayproject/ray:latest-py312-cu128 | grep -i architecture
+
+docker pull --platform linux/amd64 rayproject/ray:latest-py312-cu128
+docker pull --platform linux/amd64 rayproject/ray:2.53.0-py312-cpu
+
+
+helm uninstall kuberay-operator -n default
+
+helm uninstall raycluster -n default
+
+kubectl get pod -l app.kubernetes.io/name=kuberay
+
+
+kubectl exec -it raycluster-kuberay-head-cwsj5 -- bash
+
+export HEAD_POD=$(kubectl get pods --selector=ray.io/node-type=head -o custom-columns=POD:metadata.name --no-headers)
+echo $HEAD_POD
+
+kubectl exec -it $HEAD_POD -- bash
+
+kubectl get pod -l app.kubernetes.io/name=kuberay 
+
+kubectl get all -n kube-system | grep nvidia
+
+
+helm uninstall raycluster -n default
+helm install raycluster kuberay/ray-cluster -n default -f ray-gpu.yaml
+helm install raycluster kuberay/ray-cluster -n default -f ray-gpu-daft.yaml
+
+helm upgrade raycluster kuberay/ray-cluster -n default -f ray-gpu.yaml
+
+
+helm install raycluster kuberay/ray-cluster -n default -f ray-gpu-values.yaml --set head.enableInTreeAutoscaling=true
+
+kubectl port-forward --address=0.0.0.0 service/raycluster-kuberay-head-svc 8265:8265 > /data/port-forward.log 2>&1 &
+
+kubectl port-forward --address=0.0.0.0 service/raycluster-kuberay-head-svc 8081:8265 > /dev/null &
+
+
+kubectl port-forward $HEAD_POD 10001:10001 > /dev/null &
+
+docker login ccr.ccs.tencentyun.com --username=100017664139 --password=costest@123
+
+docker login ccr.ccs.tencentyun.com --username=100046176183 --password=Xqj_20170425
+
+
+# 创建虚拟环境
+python -m venv /opt/jupyter_env
+# 激活环境
+source /opt/jupyter_env/bin/activate
+
+kubectl port-forward $HEAD_POD 10001:10001 > /dev/null &
+nohup jupyter lab --allow-root > /var/log/jupyter.log 2>&1 &
+
+
+ray job submit python ray_gpu_pure_python.py
+
+访问ip138.com截图看下
+
+
+# 查看CUDA版本
+nvcc --version
+# 查看GPU状态（成功则显示显卡信息）
+nvidia-smi
+
+https://hub.docker.com/layers/rayproject/ray/latest-py312-cu128/images/sha256-4a4d7292322f376afa98a8f16dca7a1b1d20d4792e378bc8ef25ebc19497997b
+
+docker tag rayproject/ray:2.53.0-py312-cu128 ccr.ccs.tencentyun.com/kube-ray/ray:2.53.0-py312-cu128
+docker push ccr.ccs.tencentyun.com/kube-ray/ray:2.46.0-py310-cu128
+
+docker tag rayproject/ray:2.53.0-py312-cpu ccr.ccs.tencentyun.com/kube-ray/ray:2.53.0-py312-cpu
+docker push ccr.ccs.tencentyun.com/kube-ray/ray:2.53.0-py312-cpu
+
+
+TODO:
+1.云emr创建ray集群 vs tke创建ray集群
+

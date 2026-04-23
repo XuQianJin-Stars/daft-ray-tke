@@ -8,7 +8,7 @@ head:
   rayVersion: "2.53.0"
   image:
     repository: ccr.ccs.tencentyun.com/kube-ray/ray
-    tag: "2.53.0-py312-cpu-daft"
+    tag: "2.53.0-py312-cpu-torch2.11.0-daft0.7.9"
     pullPolicy: Always
   rayStartParams:
     dashboard-host: "0.0.0.0"
@@ -45,7 +45,7 @@ worker:
     ray.io/accelerator-type: cpu
   image:
     repository: ccr.ccs.tencentyun.com/kube-ray/ray
-    tag: "2.53.0-py312-cpu-daft"
+    tag: "2.53.0-py312-cpu-torch2.11.0-daft0.7.9"
     pullPolicy: Always
   resources:
     requests:
@@ -81,7 +81,7 @@ additionalWorkerGroups:
       ray.io/accelerator-type: GPU
     image:
       repository: ccr.ccs.tencentyun.com/kube-ray/ray
-      tag: "2.53.0-py312-cu128-daft"
+      tag: "2.53.0-py312-cu128-torch2.11.0-daft0.7.9"
       pullPolicy: Always
     resources:
       requests:

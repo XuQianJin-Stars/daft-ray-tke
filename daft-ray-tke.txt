@@ -53,7 +53,17 @@ python -m venv /opt/jupyter_env
 source /opt/jupyter_env/bin/activate
 
 kubectl port-forward $HEAD_POD 10001:10001 > /dev/null &
+
 nohup jupyter lab --allow-root > /var/log/jupyter.log 2>&1 &
+
+/opt/jupyter_env/bin/pip install "ray[client]==2.53.0" "daft[ray]==0.7.9"
+
+ # 先看进程
+ ps -ef | grep jupyter | grep -v grep
+ # 优雅终止
+ pkill -f "jupyter-lab"
+ # 若仍未退出，强制
+ pkill -9 -f "jupyter-lab"
 
 
 ray job submit python ray_gpu_pure_python.py
@@ -73,6 +83,10 @@ docker push ccr.ccs.tencentyun.com/kube-ray/ray:2.46.0-py310-cu128
 
 docker tag rayproject/ray:2.53.0-py312-cpu ccr.ccs.tencentyun.com/kube-ray/ray:2.53.0-py312-cpu
 docker push ccr.ccs.tencentyun.com/kube-ray/ray:2.53.0-py312-cpu
+
+
+ # 一次查齐 torch / torchvision / torchaudio / ray / daft 版本
+ kubectl exec raycluster-kuberay-gpu-worker-group-worker-2gvwd -- bash -c "pip show torch torchvision torchaudio ray daft | grep -E '^(Name|Version)'"
 
 
 TODO:

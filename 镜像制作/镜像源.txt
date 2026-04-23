@@ -1,0 +1,6 @@
+cpu的镜像：
+https://hub.docker.com/layers/rayproject/ray/2.55.0-py312-cpu/images/sha256-606e62a88c7db86638be3c1b0ba4bd3863033b2f6676731e8c44adc040f78ab2
+
+gpu的镜像：
+https://hub.docker.com/layers/rayproject/ray/2.55.0-py312-cu128/images/sha256-665491a72211b8ae36c96d572de1e4594a5f4a77c6f447685aab16d93c8ac5ce
+
